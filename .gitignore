@@ -38,8 +38,8 @@ pids
 # Coverage directory used by tools like istanbul
 coverage/
 
-# Railway
-.railway
+# Render
+.render
 
 # Database
 *.db

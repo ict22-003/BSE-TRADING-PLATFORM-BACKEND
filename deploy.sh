@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# Botswana Trade Platform - Railway Deployment Script
-echo "🚀 Deploying Botswana Trade Platform Backend to Railway..."
+# Botswana Trade Platform - Render Deployment Script
+echo "🚀 Deploying Botswana Trade Platform Backend to Render..."
 
 # Check if git is initialized
 if [ ! -d ".git" ]; then
@@ -31,14 +31,14 @@ fi
 
 echo ""
 echo "🎯 Next Steps:"
-echo "1. Go to [railway.app](https://railway.app)"
-echo "2. Click 'New Project'"
-echo "3. Select 'Deploy from GitHub repo'"
-echo "4. Choose your backend repository"
+echo "1. Go to [render.com](https://render.com)"
+echo "2. Click 'New +'"
+echo "3. Select 'Web Service'"
+echo "4. Connect your GitHub repository"
 echo "5. Add environment variables:"
 echo "   - DATABASE_URL: Your Neon database URL"
 echo "   - SESSION_SECRET: A random secret string"
 echo "   - NODE_ENV: production"
 echo ""
-echo "🚀 Railway will automatically build and deploy your backend!"
-echo "📊 Monitor deployment at: https://railway.app/dashboard"
+echo "🚀 Render will automatically build and deploy your backend!"
+echo "📊 Monitor deployment at: https://dashboard.render.com"

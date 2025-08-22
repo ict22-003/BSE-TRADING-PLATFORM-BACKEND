@@ -1,6 +1,6 @@
 # Botswana Trade Platform - Backend
 
-This is the backend API for the Botswana Stock Exchange Trading Platform, optimized for Railway deployment.
+This is the backend API for the Botswana Stock Exchange Trading Platform, optimized for Render deployment.
 
 ## Features
 
@@ -10,11 +10,11 @@ This is the backend API for the Botswana Stock Exchange Trading Platform, optimi
 - **Trading API**: Order management, portfolio tracking
 - **Security**: CORS, session management, input validation
 
-## Railway Deployment
+## Render Deployment
 
 ### Prerequisites
 
-1. **Railway Account**: Sign up at [railway.app](https://railway.app)
+1. **Render Account**: Sign up at [render.com](https://render.com)
 2. **GitHub Account**: Your code must be on GitHub
 3. **Neon Database**: PostgreSQL database (already set up)
 
@@ -31,15 +31,15 @@ This is the backend API for the Botswana Stock Exchange Trading Platform, optimi
    git push -u origin main
    ```
 
-2. **Connect to Railway**:
-   - Go to [railway.app](https://railway.app)
-   - Click "New Project"
-   - Select "Deploy from GitHub repo"
-   - Choose your backend repository
+2. **Connect to Render**:
+   - Go to [render.com](https://render.com)
+   - Click "New +"
+   - Select "Web Service"
+   - Connect your GitHub repository
 
 3. **Configure Environment Variables**:
-   - In Railway dashboard, go to your project
-   - Click "Variables" tab
+   - In Render dashboard, go to your service
+   - Click "Environment" tab
    - Add these variables:
      ```
      DATABASE_URL=postgresql://neondb_owner:npg_8Xqa0JNDEfVR@ep-bold-cake-abo42d5w-pooler.eu-west-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require
@@ -48,7 +48,7 @@ This is the backend API for the Botswana Stock Exchange Trading Platform, optimi
      ```
 
 4. **Deploy**:
-   - Railway will automatically build and deploy
+   - Render will automatically build and deploy
    - Each push to GitHub triggers a new deployment
 
 ### Environment Variables
@@ -62,7 +62,7 @@ This is the backend API for the Botswana Stock Exchange Trading Platform, optimi
 
 ### Build & Deploy Process
 
-Railway automatically:
+Render automatically:
 1. **Installs Dependencies**: `npm install`
 2. **Builds TypeScript**: `npm run build`
 3. **Starts Server**: `npm start`
@@ -128,13 +128,14 @@ npm run build
 npm start
 ```
 
-## Railway Configuration
+## Render Configuration
 
-The `railway.toml` file configures:
-- **Builder**: Uses Nixpacks for automatic dependency detection
+The `render.yaml` file configures:
+- **Service Type**: Web service
+- **Environment**: Node.js
+- **Build Command**: `npm install && npm run build`
 - **Start Command**: `npm start`
 - **Health Check**: `/api/health` endpoint
-- **Restart Policy**: Automatic restart on failure
 
 ## CORS Configuration
 
@@ -146,7 +147,7 @@ Update the CORS origin in `index.ts` when you deploy your frontend.
 
 ## Monitoring
 
-Railway provides:
+Render provides:
 - **Automatic scaling** based on traffic
 - **Health monitoring** via `/api/health`
 - **Logs** in real-time
@@ -170,10 +171,9 @@ Railway provides:
 
 ### Logs
 
-View logs in Railway dashboard:
-- Go to your project
-- Click "Deployments"
-- Select latest deployment
+View logs in Render dashboard:
+- Go to your service
+- Click "Logs" tab
 - View logs in real-time
 
 ## Next Steps
@@ -186,6 +186,6 @@ After deploying:
 
 ## Support
 
-- **Railway Docs**: [docs.railway.app](https://docs.railway.app)
+- **Render Docs**: [render.com/docs](https://render.com/docs)
 - **Drizzle Docs**: [orm.drizzle.team](https://orm.drizzle.team)
 - **Express Docs**: [expressjs.com](https://expressjs.com)
