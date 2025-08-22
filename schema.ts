@@ -10,8 +10,7 @@ import {
   text,
   boolean,
 } from "drizzle-orm/pg-core";
-import { createInsertSchema } from "drizzle-zod";
-import { z } from "zod";
+// Schema definitions for the database
 
 // Session storage table (required for Replit Auth)
 export const sessions = pgTable(
@@ -21,7 +20,9 @@ export const sessions = pgTable(
     sess: jsonb("sess").notNull(),
     expire: timestamp("expire").notNull(),
   },
-  (table) => [index("IDX_session_expire").on(table.expire)],
+  (table) => ({
+    indexes: [index("IDX_session_expire").on(table.expire)]
+  }),
 );
 
 // User storage table (required for Replit Auth)
@@ -171,45 +172,19 @@ export const priceHistoryRelations = relations(priceHistory, ({ one }) => ({
   }),
 }));
 
-// Schema validation
-export const insertStockSchema = createInsertSchema(stocks).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
-
-export const insertOrderSchema = createInsertSchema(orders).omit({
-  id: true,
-  createdAt: true,
-  executedAt: true,
-  executedPrice: true,
-  executedQuantity: true,
-  totalCost: true,
-});
-
-export const insertHoldingSchema = createInsertSchema(holdings).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
-
-export const insertPortfolioSchema = createInsertSchema(portfolios).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
+// Schema validation removed - using simplified types instead
 
 // Types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
 export type Stock = typeof stocks.$inferSelect;
-export type InsertStock = z.infer<typeof insertStockSchema>;
+
 export type Portfolio = typeof portfolios.$inferSelect;
-export type InsertPortfolio = z.infer<typeof insertPortfolioSchema>;
+
 export type Holding = typeof holdings.$inferSelect;
-export type InsertHolding = z.infer<typeof insertHoldingSchema>;
+
 export type Order = typeof orders.$inferSelect;
-export type InsertOrder = z.infer<typeof insertOrderSchema>;
+
 export type PriceHistory = typeof priceHistory.$inferSelect;
 export type Broker = typeof brokers.$inferSelect;
 
@@ -224,4 +199,46 @@ export type OrderWithStock = Order & {
 
 export type HoldingWithStock = Holding & {
   stock: Stock;
+};
+
+// Insert types (simplified without drizzle-zod)
+export type InsertStock = {
+  symbol: string;
+  name: string;
+  sector?: string | null;
+  currentPrice: string;
+  previousClose?: string | null;
+  marketCap?: string | null;
+  peRatio?: string | null;
+  dividendYield?: string | null;
+  isActive?: boolean | null;
+};
+
+export type InsertPortfolio = {
+  userId: string;
+  name?: string | null;
+  totalValue?: string | null;
+  totalCost?: string | null;
+  cashBalance?: string | null;
+};
+
+export type InsertHolding = {
+  portfolioId: string;
+  stockId: string;
+  quantity: number;
+  averagePrice: string;
+  totalCost: string;
+};
+
+export type InsertOrder = {
+  userId: string;
+  portfolioId: string;
+  stockId: string;
+  broker: string;
+  orderType: string;
+  orderStyle?: string | null;
+  quantity: number;
+  price?: string | null;
+  totalCost?: string | null;
+  commission?: string | null;
 };

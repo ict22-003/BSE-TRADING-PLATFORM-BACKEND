@@ -2,7 +2,11 @@ import "dotenv/config";
 import express, { type Request, Response, NextFunction } from "express";
 import cors from "cors";
 import { registerRoutes } from "./routes";
-import { setupVite, serveStatic, log } from "./vite";
+
+// Simple logging function for production
+const log = (message: string) => {
+  console.log(`[${new Date().toISOString()}] ${message}`);
+};
 
 const app = express();
 
@@ -67,19 +71,13 @@ app.use((req, res, next) => {
     throw err;
   });
 
-  // importantly only setup vite in development and after
-  // setting up all the other routes so the catch-all route
-  // doesn't interfere with the other routes
-  if (app.get("env") === "development") {
-    await setupVite(app, server);
-  } else {
-    serveStatic(app);
-  }
+  // In production, we don't need Vite setup
+  // This is a backend-only deployment
 
-  // Railway will provide the PORT environment variable
+  // Render will provide the PORT environment variable
   const port = parseInt(process.env.PORT || '5000', 10);
   
-  // In production (Railway), bind to 0.0.0.0 to accept external connections
+  // In production (Render), bind to 0.0.0.0 to accept external connections
   const host = process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1';
   
   server.listen({

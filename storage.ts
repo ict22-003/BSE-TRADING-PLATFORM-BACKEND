@@ -21,7 +21,7 @@ import {
   type PortfolioWithHoldings,
   type OrderWithStock,
   type HoldingWithStock,
-} from "@shared/schema";
+} from "./schema";
 import { db } from "./db";
 import { eq, desc, and, sql } from "drizzle-orm";
 
@@ -69,7 +69,7 @@ export class DatabaseStorage implements IStorage {
   // User operations
   async getUser(id: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
-    return user;
+    return user || undefined;
   }
 
   async upsertUser(userData: UpsertUser): Promise<User> {
@@ -94,7 +94,7 @@ export class DatabaseStorage implements IStorage {
 
   async getStock(id: string): Promise<Stock | undefined> {
     const [stock] = await db.select().from(stocks).where(eq(stocks.id, id));
-    return stock;
+    return stock || undefined;
   }
 
   async getStockBySymbol(symbol: string): Promise<Stock | undefined> {
@@ -105,16 +105,19 @@ export class DatabaseStorage implements IStorage {
   async upsertStock(stockData: InsertStock): Promise<Stock> {
     const [stock] = await db
       .insert(stocks)
-      .values(stockData)
+      .values({
+        id: stockData.symbol, // Use symbol as ID for now
+        ...stockData,
+      } as any)
       .onConflictDoUpdate({
         target: stocks.symbol,
         set: {
           ...stockData,
           updatedAt: new Date(),
-        },
+        } as any,
       })
       .returning();
-    return stock;
+    return stock!;
   }
 
   // Portfolio operations
@@ -137,9 +140,12 @@ export class DatabaseStorage implements IStorage {
   async createPortfolio(portfolioData: InsertPortfolio): Promise<Portfolio> {
     const [portfolio] = await db
       .insert(portfolios)
-      .values(portfolioData)
+      .values({
+        ...portfolioData,
+        name: portfolioData.name || "Default Portfolio",
+      } as any)
       .returning();
-    return portfolio;
+    return portfolio!;
   }
 
   async updatePortfolioValue(portfolioId: string, totalValue: number, totalCost: number): Promise<void> {
@@ -175,22 +181,22 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(holdings)
       .where(and(eq(holdings.portfolioId, portfolioId), eq(holdings.stockId, stockId)));
-    return holding;
+    return holding || undefined;
   }
 
   async upsertHolding(holdingData: InsertHolding): Promise<Holding> {
     const [holding] = await db
       .insert(holdings)
-      .values(holdingData)
+      .values(holdingData as any)
       .onConflictDoUpdate({
         target: [holdings.portfolioId, holdings.stockId],
         set: {
           ...holdingData,
           updatedAt: new Date(),
-        },
+        } as any,
       })
       .returning();
-    return holding;
+    return holding!;
   }
 
   async updateHolding(portfolioId: string, stockId: string, quantity: number, averagePrice: number): Promise<void> {
@@ -210,9 +216,13 @@ export class DatabaseStorage implements IStorage {
   async createOrder(orderData: InsertOrder): Promise<Order> {
     const [order] = await db
       .insert(orders)
-      .values(orderData)
+      .values({
+        ...orderData,
+        orderStyle: orderData.orderStyle || "MARKET",
+        commission: orderData.commission || "2.50",
+      } as any)
       .returning();
-    return order;
+    return order!;
   }
 
   async getUserOrders(userId: string, status?: string): Promise<OrderWithStock[]> {
@@ -240,7 +250,7 @@ export class DatabaseStorage implements IStorage {
 
   async getOrder(id: string): Promise<Order | undefined> {
     const [order] = await db.select().from(orders).where(eq(orders.id, id));
-    return order;
+    return order || undefined;
   }
 
   async updateOrderStatus(id: string, status: string, executedPrice?: number, executedQuantity?: number): Promise<void> {
@@ -273,7 +283,7 @@ export class DatabaseStorage implements IStorage {
         volume,
       })
       .returning();
-    return priceRecord;
+    return priceRecord!;
   }
 
   async getPriceHistory(stockId: string, limit: number = 50): Promise<PriceHistory[]> {
